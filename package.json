@@ -1,0 +1,18 @@
+{
+  "name": "grimuar-dnd-table",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Локальный прототип стола мастера для D&D-сессий",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/unit.test.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@fontsource/manrope": "^5.2.8",
+    "@fontsource/unbounded": "^5.2.8",
+    "@playwright/test": "^1.58.0",
+    "lucide-static": "^0.468.0",
+    "sharp": "^0.34.5"
+  }
+}

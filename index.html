@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1411">
+<title>Гримуар — стол мастера D&D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23d6a85f' d='M32 4 58 20v24L32 60 6 44V20z'/%3E%3Cpath fill='%230c1411' d='M32 14 46 42H18z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="topbar">
+  <button class="brand" data-nav="table" aria-label="Гримуар — на стол">
+    <span class="brand-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 57 20v24L32 59 7 44V20Z"/><path d="M32 14 47 43H17Z"/><path d="M32 14v29M17 43l15-8 15 8"/></svg></span>
+    <span class="brand-text"><strong>ГРИМУАР</strong><small>стол мастера</small></span>
+  </button>
+  <nav class="main-nav" aria-label="Разделы">
+    <button class="nav-btn active" data-nav="table"><i data-icon="swords"></i><span>Стол</span></button>
+    <button class="nav-btn" data-nav="characters"><i data-icon="users"></i><span>Персонажи</span></button>
+    <button class="nav-btn" data-nav="journal"><i data-icon="scroll-text"></i><span>Журнал</span></button>
+    <button class="nav-btn" data-nav="bestiary"><i data-icon="book-open"></i><span>Бестиарий</span></button>
+  </nav>
+  <div class="top-actions">
+    <span class="save-state" id="saveState"><i data-icon="check-check"></i><span>Сохранено</span></span>
+    <button class="icon-btn sound-btn" id="soundToggle" title="Звук включён" aria-pressed="true"><i data-icon="volume-2"></i></button>
+    <button class="icon-btn" id="settingsBtn" title="Настройки сессии"><i data-icon="settings"></i></button>
+    <button class="btn btn-gold btn-sm" id="quickAddBtn"><i data-icon="plus"></i><span>Добавить</span></button>
+  </div>
+</header>
+
+<main id="main" class="app-main">
+  <!-- TABLE -->
+  <section class="page active" id="page-table" data-page="table">
+    <div class="session-strip">
+      <div class="session-title">
+        <span class="eyebrow">Кампания · Глава II</span>
+        <h1 id="sessionName">Шёпот Изумрудного леса</h1>
+      </div>
+      <div class="encounter-meta">
+        <span class="round-badge" id="roundBadge">Раунд 1</span>
+        <span class="turn-indicator" id="turnIndicator">Ход: —</span>
+      </div>
+      <div class="combat-actions">
+        <button class="btn btn-outline" id="btnCombat"><i data-icon="play"></i> Начать бой</button>
+        <button class="btn btn-gold" id="btnNextTurn" hidden><i data-icon="skip-forward"></i> Следующий ход</button>
+        <button class="btn btn-ghost" id="btnEndCombat" hidden><i data-icon="square"></i> Завершить</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <aside class="panel roster-panel" aria-label="Участники">
+        <div class="panel-head">
+          <h2><i data-icon="users"></i> Участники</h2>
+          <div class="head-actions">
+            <button class="icon-btn" id="rosterPresetsBtn" title="Из бестиария"><i data-icon="book-open"></i></button>
+            <button class="icon-btn" id="rosterAddBtn" title="Добавить участника"><i data-icon="plus"></i></button>
+          </div>
+        </div>
+        <div class="roster-tools">
+          <label class="search-field"><i data-icon="search"></i><input id="rosterSearch" type="search" placeholder="Поиск по имени или классу" autocomplete="off"></label>
+          <div class="chip-row" id="rosterFilters">
+            <button class="chip active" data-filter="all">Все <span id="countAll">0</span></button>
+            <button class="chip" data-filter="pc">Отряд <span id="pcCount">0</span></button>
+            <button class="chip" data-filter="npc">NPC <span id="npcCount">0</span></button>
+          </div>
+          <label class="sort-field"><i data-icon="arrow-up-down"></i><select id="rosterSort" aria-label="Сортировка участников">
+            <option value="manual">Порядок добавления</option>
+            <option value="name">По имени</option>
+            <option value="hp">По HP</option>
+            <option value="init">По инициативе</option>
+          </select></label>
+        </div>
+        <div class="roster-list scroll" id="rosterList">
+          <div class="roster-group" data-group="pc"><div class="group-label">Отряд <span id="pcGroupCount">0</span></div><div id="pcList" class="card-list"></div></div>
+          <div class="roster-group" data-group="npc"><div class="group-label">Противники и NPC <span id="npcGroupCount">0</span></div><div id="npcList" class="card-list"></div></div>
+          <div class="empty-state" id="rosterEmpty" hidden><i data-icon="search"></i><p>Никого не найдено</p><button class="btn btn-ghost btn-sm" id="rosterClearSearch">Сбросить поиск</button></div>
+        </div>
+      </aside>
+
+      <section class="center-column">
+        <div class="panel map-panel">
+          <div class="panel-head map-head">
+            <h2><i data-icon="map"></i> Поляна древних руин</h2>
+            <div class="map-badges"><span class="badge badge-dim"><i data-icon="grid-3x3"></i> 5 фт / клетка</span><span class="badge badge-live" id="mapCombatBadge">Вне боя</span></div>
+          </div>
+          <div class="map-viewport" id="mapViewport">
+            <div class="map-world" id="mapWorld">
+              <img class="map-image" id="mapImage" src="assets/forest-map.webp" alt="Карта: поляна с древними руинами в Изумрудном лесу" draggable="false">
+              <div class="map-grid" id="mapGrid"></div>
+              <svg class="map-overlay" id="mapOverlay" viewBox="0 0 1200 900" preserveAspectRatio="none">
+                <defs><mask id="fogMask"><rect width="1200" height="900" fill="white"/><g id="fogHoles"></g></mask></defs>
+                <rect id="fogRect" width="1200" height="900" fill="rgba(5,10,8,.82)" mask="url(#fogMask)" style="display:none"/>
+                <g id="rulerGroup" style="display:none"><line id="rulerLine" x1="0" y1="0" x2="0" y2="0"/><circle id="rulerA" r="6"/><circle id="rulerB" r="6"/><text id="rulerText" x="0" y="0"></text></g>
+                <g id="aoePreview"></g>
+              </svg>
+              <div class="tokens-layer" id="mapContainer"></div>
+            </div>
+            <div class="map-hint" id="mapHint"><i data-icon="mouse-pointer-2"></i><span>Перетащите жетоны · колесо — масштаб · тяните фон — панорама</span></div>
+            <div class="ruler-readout" id="rulerReadout" hidden></div>
+          </div>
+          <div class="map-controls" id="mapControls" aria-label="Управление картой">
+            <button class="map-tool active" id="toolGrid" aria-pressed="true" title="Сетка"><i data-icon="grid-3x3"></i><span>Сетка</span></button>
+            <button class="map-tool active" id="toolSnap" aria-pressed="true" title="Привязка к клеткам"><i data-icon="magnet"></i><span>Привязка</span></button>
+            <button class="map-tool" id="toolFog" aria-pressed="false" title="Туман войны"><i data-icon="cloud-fog"></i><span>Туман</span></button>
+            <button class="map-tool" id="toolRuler" aria-pressed="false" title="Линейка"><i data-icon="ruler"></i><span>Линейка</span></button>
+            <label class="map-slider" title="Освещение"><i data-icon="sun"></i><input type="range" id="lightRange" min="35" max="130" value="88"><span id="lightVal">88%</span></label>
+            <div class="stepper" title="Масштаб карты"><button id="zoomOut" aria-label="Уменьшить"><i data-icon="minus"></i></button><span id="zoomVal">100%</span><button id="zoomIn" aria-label="Увеличить"><i data-icon="plus"></i></button></div>
+            <div class="stepper" title="Размер жетонов"><i data-icon="circle-dot"></i><button id="tokenSmaller" aria-label="Меньше жетоны"><i data-icon="minus"></i></button><span id="tokenSizeVal">64</span><button id="tokenBigger" aria-label="Больше жетоны"><i data-icon="plus"></i></button></div>
+            <button class="map-tool" id="toolScatter" title="Расставить случайно"><i data-icon="sparkles"></i><span>Разброс</span></button>
+            <button class="map-tool" id="toolResetMap" title="Сбросить вид"><i data-icon="rotate-ccw"></i><span>Сброс</span></button>
+            <button class="map-tool" id="toolExportMap" title="Экспорт PNG"><i data-icon="download"></i><span>PNG</span></button>
+          </div>
+        </div>
+
+        <div class="panel log-panel">
+          <div class="panel-head"><h2><i data-icon="scroll-text"></i> Лента стола</h2><button class="btn btn-ghost btn-sm" data-nav="journal">Весь журнал <i data-icon="arrow-right"></i></button></div>
+          <div class="table-log scroll" id="tableLog"></div>
+        </div>
+      </section>
+
+      <aside class="right-column">
+        <div class="panel dice-panel">
+          <div class="panel-head"><h2><i data-icon="dices"></i> Кубики</h2><button class="icon-btn" id="diceHelpBtn" title="Справка по формулам"><i data-icon="circle-help"></i></button></div>
+          <div class="dice-body">
+            <div class="dice-result-wrap">
+              <div class="dice-result-label" id="diceResultLabel">Бросьте кубик</div>
+              <div class="active-roll-total" id="diceResult">—</div>
+              <div class="dice-tray" id="diceTray"></div>
+            </div>
+            <div class="dice-input-row">
+              <input id="diceExpression" class="dice-input" value="1d20+5" placeholder="1d20+5" autocomplete="off" spellcheck="false" aria-label="Формула броска">
+              <button class="btn btn-gold" id="diceRollBtn"><i data-icon="dices"></i> Бросить</button>
+            </div>
+            <div class="dice-error" id="diceError" role="alert"></div>
+            <div class="dice-examples" id="diceExamples"></div>
+            <div class="quick-dice" id="quickDice">
+              <button data-sides="4">d4</button><button data-sides="6">d6</button><button data-sides="8">d8</button><button data-sides="10">d10</button><button data-sides="12">d12</button><button data-sides="20" class="d20">d20</button><button data-sides="100">d100</button>
+            </div>
+            <div class="roll-mode-bar" id="rollModeBar">
+              <div class="segmented" role="group" aria-label="Режим применения">
+                <button class="mode-btn active" data-mode="single">Одна цель</button>
+                <button class="mode-btn" data-mode="aoe">Область</button>
+                <button class="mode-btn" data-mode="spread">Разброс</button>
+              </div>
+              <div class="segmented apply-types" role="group" aria-label="Тип эффекта">
+                <button class="mode-btn active" data-apply="damage"><i data-icon="sword"></i> Урон</button>
+                <button class="mode-btn" data-apply="heal"><i data-icon="heart"></i> Лечение</button>
+                <button class="mode-btn" data-apply="temp"><i data-icon="shield-plus"></i> Врем.</button>
+              </div>
+              <p class="mode-hint" id="modeHint">Выберите кубики, затем нажмите на цель.</p>
+              <button class="btn btn-gold btn-block" id="aoeApplyBtn" hidden>Применить к целям</button>
+              <button class="btn btn-ghost btn-sm btn-block" id="clearRollBtn">Сбросить бросок</button>
+            </div>
+            <div class="saved-rolls-wrap"><div class="mini-label">Сохранённые формулы <button class="icon-btn tiny" id="saveExprBtn" title="Сохранить текущую формулу"><i data-icon="save"></i></button></div><div class="saved-rolls" id="savedRolls"></div></div>
+            <div class="dice-history-wrap"><div class="mini-label">Последние броски</div><div class="dice-history" id="diceHistory"></div></div>
+          </div>
+          <div class="dice-help-popover" id="diceHelpPopover">
+            <div class="help-item" data-expr="1d20+5"><code>1d20+5</code><span>обычный бросок</span></div>
+            <div class="help-item" data-expr="4d6kh3"><code>4d6kh3</code><span>оставить 3 лучших</span></div>
+            <div class="help-item" data-expr="2d20kl1"><code>2d20kl1</code><span>помеха</span></div>
+            <div class="help-item" data-expr="8d6"><code>8d6</code><span>огненный шар</span></div>
+            <div class="help-item" data-expr="2d6+1d4+3"><code>2d6+1d4+3</code><span>несколько костей</span></div>
+          </div>
+        </div>
+
+        <div class="panel init-panel">
+          <div class="panel-head"><h2><i data-icon="hourglass"></i> Инициатива</h2><button class="icon-btn" id="rerollInitBtn" title="Перебросить инициативу"><i data-icon="refresh-cw"></i></button></div>
+          <div class="init-order" id="initOrder"><div class="init-list" id="initList"></div><div class="empty-state small" id="initEmpty"><i data-icon="swords"></i><p>Бой ещё не начался</p></div></div>
+        </div>
+
+        <div class="panel spell-panel">
+          <div class="panel-head"><h2><i data-icon="wand-sparkles"></i> Заклинания</h2><button class="btn btn-ghost btn-sm" id="openSpellsBtn">Каталог</button></div>
+          <div class="spell-quick" id="spellQuick"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CHARACTERS -->
+  <section class="page" id="page-characters" data-page="characters">
+    <div class="page-head">
+      <div><span class="eyebrow">Управление</span><h1>Персонажи и NPC</h1><p class="page-sub">Полные листы, быстрые броски и статусы участников сессии.</p></div>
+      <div class="page-head-actions">
+        <button class="btn btn-outline" id="saveViewBtn"><i data-icon="save"></i> Сохранить вид</button>
+        <button class="btn btn-gold" id="charPageAddBtn"><i data-icon="plus"></i> Новый персонаж</button>
+      </div>
+    </div>
+    <div class="panel char-table-panel">
+      <div class="table-toolbar">
+        <label class="search-field grow"><i data-icon="search"></i><input id="charSearch" type="search" placeholder="Имя, класс, описание…" autocomplete="off"></label>
+        <select id="charTypeFilter" class="select" aria-label="Тип"><option value="all">Все типы</option><option value="pc">Только отряд</option><option value="npc">Только NPC</option></select>
+        <select id="charStatusFilter" class="select" aria-label="Статус"><option value="all">Любое состояние</option><option value="alive">Живые</option><option value="down">Без сознания</option><option value="status">Со статусом</option></select>
+        <select id="charSort" class="select" aria-label="Сортировка"><option value="manual">Порядок</option><option value="name">Имя</option><option value="level">Уровень</option><option value="hp">HP %</option><option value="ac">КД</option></select>
+        <select id="savedViews" class="select" aria-label="Сохранённые виды"><option value="">Сохранённые виды</option></select>
+      </div>
+      <div class="bulk-bar" id="bulkBar" hidden><span id="bulkCount">0 выбрано</span><button class="btn btn-ghost btn-sm" id="bulkStatusBtn"><i data-icon="sparkles"></i> Наложить статус</button><button class="btn btn-danger btn-sm" id="bulkDeleteBtn"><i data-icon="trash-2"></i> Удалить</button><button class="btn btn-ghost btn-sm" id="bulkClearBtn">Снять выделение</button></div>
+      <div class="char-table scroll">
+        <table>
+          <thead><tr><th class="check-col"><input type="checkbox" id="selectAllChars" aria-label="Выбрать всех"></th><th>Персонаж</th><th>Тип</th><th>Ур.</th><th>HP</th><th>КД</th><th>Иниц.</th><th>Статусы</th><th></th></tr></thead>
+          <tbody id="charTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="page" id="page-journal" data-page="journal">
+    <div class="page-head">
+      <div><span class="eyebrow">Хроника</span><h1>Журнал сессии</h1><p class="page-sub">Броски, урон, статусы и заметки мастера в одной ленте.</p></div>
+      <div class="page-head-actions"><button class="btn btn-outline" id="exportLogBtn"><i data-icon="download"></i> Экспорт</button><button class="btn btn-gold" id="addNoteBtn"><i data-icon="notebook-pen"></i> Заметка</button></div>
+    </div>
+    <div class="panel journal-panel">
+      <div class="table-toolbar"><label class="search-field grow"><i data-icon="search"></i><input id="journalSearch" type="search" placeholder="Поиск по журналу"></label><select id="journalFilter" class="select"><option value="all">Все события</option><option value="roll">Броски</option><option value="damage">Урон</option><option value="heal">Лечение</option><option value="status">Статусы</option><option value="combat">Бой</option><option value="note">Заметки</option></select></div>
+      <div class="journal-list scroll" id="journalList"></div>
+    </div>
+  </section>
+
+  <!-- BESTIARY -->
+  <section class="page" id="page-bestiary" data-page="bestiary">
+    <div class="page-head"><div><span class="eyebrow">Каталоги</span><h1>Бестиарий и пресеты</h1><p class="page-sub">Готовые участники и заклинания для быстрого добавления в сцену.</p></div></div>
+    <div class="bestiary-grid">
+      <div class="panel"><div class="panel-head"><h2><i data-icon="bug"></i> Пресеты участников</h2></div><div class="preset-grid" id="bestiaryPresets"></div></div>
+      <div class="panel"><div class="panel-head"><h2><i data-icon="wand-sparkles"></i> Заклинания</h2><button class="btn btn-ghost btn-sm" id="customSpellBtn"><i data-icon="plus"></i> Своё</button></div><div class="spell-catalog" id="spellCatalog"></div></div>
+      <div class="panel"><div class="panel-head"><h2><i data-icon="sparkles"></i> Особые статусы</h2><button class="btn btn-ghost btn-sm" id="customStatusBtn"><i data-icon="plus"></i> Конструктор</button></div><div class="status-catalog" id="statusCatalog"></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- Drawer -->
+<div class="drawer-scrim" id="drawerScrim" hidden></div>
+<aside class="drawer" id="charDrawer" aria-label="Лист персонажа" hidden>
+  <div class="drawer-head"><div><span class="eyebrow" id="drawerType">Персонаж</span><h2 id="drawerName">—</h2></div><button class="icon-btn" id="drawerClose" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <div class="drawer-body scroll" id="drawerBody"></div>
+  <div class="drawer-foot"><button class="btn btn-outline" id="drawerEdit"><i data-icon="pencil"></i> Редактировать</button><button class="btn btn-danger" id="drawerDelete"><i data-icon="trash-2"></i> Удалить</button></div>
+</aside>
+
+<!-- Modals -->
+<div class="modal-scrim" id="charModal" hidden>
+  <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><h2 id="modalTitle">Новый персонаж</h2><button class="icon-btn" data-close="charModal"><i data-icon="x"></i></button></div>
+    <form id="charForm" class="modal-body scroll">
+      <input type="hidden" id="charEditId">
+      <div class="form-grid">
+        <label class="field"><span>Имя</span><input id="charName" required maxlength="40" placeholder="Аэрон"></label>
+        <label class="field"><span>Тип</span><select id="charType"><option value="pc">Персонаж игрока</option><option value="npc">NPC / противник</option></select></label>
+        <label class="field"><span>Класс / вид</span><input id="charClass" maxlength="30" placeholder="Паладин"></label>
+        <label class="field"><span>Уровень</span><input id="charLevel" type="number" min="1" max="20" value="1"></label>
+        <label class="field"><span>КД</span><input id="charAc" type="number" min="0" max="40" value="10"></label>
+        <label class="field"><span>Инициатива</span><input id="charInit" type="number" min="-10" max="20" value="0"></label>
+        <label class="field"><span>Макс. HP</span><input id="charHp" type="number" min="1" max="999" value="10"></label>
+        <label class="field"><span>Текущие HP</span><input id="charHpCur" type="number" min="0" max="999" value="10"></label>
+        <label class="field"><span>Кость хитов</span><select id="charHitDie"><option value="6">d6</option><option value="8" selected>d8</option><option value="10">d10</option><option value="12">d12</option></select></label>
+        <label class="field"><span>Временные HP</span><input id="charTempHp" type="number" min="0" max="999" value="0"></label>
+      </div>
+      <div class="form-section"><div class="mini-label">Характеристики</div><div class="ability-grid">
+        <label class="field"><span>STR</span><input id="charStr" type="number" min="1" max="30" value="10"></label>
+        <label class="field"><span>DEX</span><input id="charDex" type="number" min="1" max="30" value="10"></label>
+        <label class="field"><span>CON</span><input id="charCon" type="number" min="1" max="30" value="10"></label>
+        <label class="field"><span>INT</span><input id="charInt" type="number" min="1" max="30" value="10"></label>
+        <label class="field"><span>WIS</span><input id="charWis" type="number" min="1" max="30" value="10"></label>
+        <label class="field"><span>CHA</span><input id="charCha" type="number" min="1" max="30" value="10"></label>
+      </div><button type="button" class="btn btn-ghost btn-sm" id="calcHpBtn"><i data-icon="heart-pulse"></i> Рассчитать HP от кости хитов</button></div>
+      <div class="form-section"><div class="mini-label">Цвет жетона</div><div class="color-picker" id="colorPicker"></div><input type="color" id="charColor" value="#d6a85f" class="color-input" aria-label="Свой цвет"></div>
+      <label class="field"><span>Описание / заметки</span><textarea id="charDescription" rows="3" maxlength="600" placeholder="Черты, снаряжение, тактика…"></textarea></label>
+      <div class="form-section"><div class="mini-label">Магия</div><div class="form-grid three">
+        <label class="field"><span>Характеристика</span><select id="charSpellAbility"><option value="">Нет</option><option value="int">INT</option><option value="wis">WIS</option><option value="cha">CHA</option></select></label>
+        <label class="field"><span>Сл спасброска</span><input id="charSpellSaveDC" type="number" min="0" max="30" value="0"></label>
+        <label class="field"><span>Бонус атаки</span><input id="charCantripBonus" type="number" min="-5" max="20" value="0"></label>
+      </div></div>
+    </form>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close="charModal">Отмена</button><button class="btn btn-gold" id="saveCharBtn"><i data-icon="check"></i> Сохранить</button></div>
+  </div>
+</div>
+
+<div class="modal-scrim" id="statusModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="statusModalTitle">
+    <div class="modal-head"><h2 id="statusModalTitle">Наложить статус</h2><button class="icon-btn" data-close="statusModal"><i data-icon="x"></i></button></div>
+    <div class="modal-body scroll">
+      <input type="hidden" id="statusCharId">
+      <div class="segmented status-tabs"><button class="status-type-tab active" data-tab="permanent">Постоянные</button><button class="status-type-tab" data-tab="timed">Временные</button><button class="status-type-tab" data-tab="custom">Особые</button></div>
+      <div class="status-grid" id="statusGrid"></div>
+      <div class="field" id="durationGroup" hidden><span>Длительность, раундов</span><input id="customStatusDuration" type="number" min="1" max="100" value="3"></div>
+      <div class="form-section"><div class="mini-label">Или свой статус</div><div class="form-grid"><label class="field"><span>Название</span><input id="customStatusName" maxlength="24" placeholder="Проклятие"></label><label class="field"><span>Иконка (emoji)</span><input id="customStatusIcon" maxlength="4" placeholder="✨"></label></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close="statusModal">Отмена</button><button class="btn btn-gold" id="saveStatusBtn">Наложить</button></div>
+  </div>
+</div>
+
+<div class="modal-scrim" id="quickRollModal" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <div class="modal-head"><h2 id="qrTitle">Быстрый бросок</h2><button class="icon-btn" data-close="quickRollModal"><i data-icon="x"></i></button></div>
+    <div class="modal-body"><input type="hidden" id="qrCharId"><label class="field"><span>Название</span><input id="qrName" maxlength="24" placeholder="Атака мечом"></label><label class="field"><span>Формула</span><input id="qrFormula" placeholder="1d20+5" spellcheck="false"></label></div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close="quickRollModal">Отмена</button><button class="btn btn-gold" id="saveQuickRollBtn">Добавить</button></div>
+  </div>
+</div>
+
+<div class="modal-scrim" id="presetCatalogModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="presetTitle"><div class="modal-head"><h2 id="presetTitle">Добавить из бестиария</h2><button class="icon-btn" data-close="presetCatalogModal"><i data-icon="x"></i></button></div><div class="modal-body scroll"><div class="preset-list" id="presetCatalogBody"></div></div></div>
+</div>
+
+<div class="modal-scrim" id="spellsModal" hidden>
+  <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="spellsTitle"><div class="modal-head"><h2 id="spellsTitle">Каталог заклинаний</h2><button class="icon-btn" data-close="spellsModal"><i data-icon="x"></i></button></div><div class="modal-body scroll"><div class="spell-catalog" id="spellsModalBody"></div></div></div>
+</div>
+
+<div class="modal-scrim" id="noteModal" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="noteTitle"><div class="modal-head"><h2 id="noteTitle">Заметка мастера</h2><button class="icon-btn" data-close="noteModal"><i data-icon="x"></i></button></div><div class="modal-body"><textarea id="noteText" rows="5" maxlength="1000" placeholder="Что произошло за столом?"></textarea></div><div class="modal-foot"><button class="btn btn-ghost" data-close="noteModal">Отмена</button><button class="btn btn-gold" id="saveNoteBtn">Записать</button></div></div>
+</div>
+
+<div class="modal-scrim" id="settingsModal" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="modal-head"><h2 id="settingsTitle">Настройки сессии</h2><button class="icon-btn" data-close="settingsModal"><i data-icon="x"></i></button></div><div class="modal-body scroll">
+    <label class="field"><span>Название кампании</span><input id="settingSessionName" maxlength="60"></label>
+    <label class="toggle-row"><span>Звуки кубиков и боя</span><input type="checkbox" id="settingSound" checked></label>
+    <label class="toggle-row"><span>Подсказки на карте</span><input type="checkbox" id="settingHints" checked></label>
+    <label class="toggle-row"><span>Уменьшить движение</span><input type="checkbox" id="settingMotion"></label>
+    <div class="form-section"><div class="mini-label">Данные</div><div class="stack"><button class="btn btn-outline btn-block" id="exportStateBtn"><i data-icon="download"></i> Экспорт сессии (JSON)</button><button class="btn btn-outline btn-block" id="importStateBtn"><i data-icon="upload"></i> Импорт сессии</button><input type="file" id="importStateFile" accept="application/json" hidden><button class="btn btn-danger btn-block" id="resetSessionBtn"><i data-icon="rotate-ccw"></i> Сбросить к демо-сцене</button></div></div>
+  </div><div class="modal-foot"><button class="btn btn-ghost" data-close="settingsModal">Закрыть</button><button class="btn btn-gold" id="saveSettingsBtn">Сохранить</button></div></div>
+</div>
+
+<div class="modal-scrim" id="customStatusModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="customStatusTitle"><div class="modal-head"><h2 id="customStatusTitle">Конструктор статуса</h2><button class="icon-btn" data-close="customStatusModal"><i data-icon="x"></i></button></div><div class="modal-body scroll">
+    <div class="form-grid"><label class="field"><span>Название</span><input id="csName" maxlength="24" placeholder="Горит"></label><label class="field"><span>Иконка</span><input id="csIcon" maxlength="4" placeholder="🔥"></label></div>
+    <div class="form-grid"><label class="field"><span>Триггер</span><select id="csTrigger"><option value="turnStart">Начало хода</option><option value="manual">Вручную</option></select></label><label class="field"><span>Действие</span><select id="csAction"><option value="damage">Урон</option><option value="heal">Лечение</option><option value="removeStatus">Снять себя</option></select></label></div>
+    <div class="form-grid"><label class="field"><span>Формула</span><input id="csFormula" value="1d6" placeholder="1d6 или 5"></label><label class="field"><span>Длительность</span><input id="csDuration" type="number" min="1" max="100" value="3"></label></div>
+    <label class="field"><span>Описание</span><textarea id="csDescription" rows="2" maxlength="200"></textarea></label>
+  </div><div class="modal-foot"><button class="btn btn-ghost" data-close="customStatusModal">Отмена</button><button class="btn btn-gold" id="saveCustomStatusBtn">Создать</button></div></div>
+</div>
+
+<div class="modal-scrim" id="customSpellModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="customSpellTitle"><div class="modal-head"><h2 id="customSpellTitle">Своё заклинание</h2><button class="icon-btn" data-close="customSpellModal"><i data-icon="x"></i></button></div><div class="modal-body scroll">
+    <div class="form-grid"><label class="field"><span>Название</span><input id="cspName" maxlength="30" placeholder="Ледяная вспышка"></label><label class="field"><span>Иконка</span><input id="cspIcon" maxlength="4" placeholder="❄️"></label></div>
+    <div class="form-grid"><label class="field"><span>Круг</span><input id="cspLevel" type="number" min="0" max="9" value="1"></label><label class="field"><span>Формула</span><input id="cspFormula" value="2d6" placeholder="2d6"></label></div>
+    <div class="form-grid"><label class="field"><span>Режим</span><select id="cspMode"><option value="single">Одна цель</option><option value="aoe">Область</option><option value="spread">Разброс</option></select></label><label class="field"><span>Эффект</span><select id="cspType"><option value="damage">Урон</option><option value="heal">Лечение</option><option value="temp">Временные HP</option></select></div>
+    <label class="field"><span>Описание</span><textarea id="cspDescription" rows="2" maxlength="200"></textarea></label>
+  </div><div class="modal-foot"><button class="btn btn-ghost" data-close="customSpellModal">Отмена</button><button class="btn btn-gold" id="saveCustomSpellBtn">Создать</button></div></div>
+</div>
+
+<div class="modal-scrim" id="confirmModal" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle"><div class="modal-head"><h2 id="confirmTitle">Подтвердите действие</h2><button class="icon-btn" data-close="confirmModal"><i data-icon="x"></i></button></div><div class="modal-body"><p id="confirmText"></p></div><div class="modal-foot"><button class="btn btn-ghost" data-close="confirmModal">Отмена</button><button class="btn btn-danger" id="confirmOkBtn">Удалить</button></div></div>
+</div>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+<div class="undo-bar" id="undoBar" hidden><span id="undoText">Действие выполнено</span><button class="btn btn-gold btn-sm" id="undoBtn">Отменить</button></div>
+<div class="floating-layer" id="floatingLayer"></div>
+
+<script src="app-icons.js"></script>
+<script src="extensions-data.js"></script>
+<script src="app-state.js"></script>
+<script src="app-storage.js"></script>
+<script src="app-core.js"></script>
+<script src="app-dice.js"></script>
+<script src="app-hp.js"></script>
+<script src="app-combat.js"></script>
+<script src="app-char.js"></script>
+<script src="app-ui.js"></script>
+<script src="app-setup.js"></script>
+<script src="app-extensions.js"></script>
+<script src="app-boot.js"></script>
+</body>
+</html>
